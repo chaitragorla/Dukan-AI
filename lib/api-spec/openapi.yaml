@@ -3,13 +3,23 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DukanAI API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard stats and activity
+  - name: voice
+    description: Voice entry logging
+  - name: mandi
+    description: Mandi price alerts
+  - name: scanner
+    description: Bill scanner
+  - name: udhaar
+    description: Udhaar (credit) ledger
 paths:
   /healthz:
     get:
@@ -24,6 +34,180 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard-stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard stats
+      description: Returns today's sales, items sold, udhaar, top selling items, and recent activity
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity
+      description: Returns the last 10 voice-logged entries
+      responses:
+        "200":
+          description: Recent activity entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityEntry"
+
+  /voice-log:
+    post:
+      operationId: postVoiceLog
+      tags: [voice]
+      summary: Log a voice entry
+      description: Process a voice transcript and log the sale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoiceLogBody"
+      responses:
+        "200":
+          description: Parsed and logged entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceLogResult"
+
+  /voice-entries:
+    get:
+      operationId: getVoiceEntries
+      tags: [voice]
+      summary: Get all voice entries
+      description: Returns all logged voice entries
+      responses:
+        "200":
+          description: List of voice entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VoiceEntry"
+
+  /voice-entries/{id}:
+    delete:
+      operationId: deleteVoiceEntry
+      tags: [voice]
+      summary: Delete a voice entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /mandi-prices:
+    get:
+      operationId: getMandiPrices
+      tags: [mandi]
+      summary: Get mandi commodity prices
+      description: Returns current prices and 7-day sparkline data for major commodities
+      responses:
+        "200":
+          description: Commodity prices
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MandiCommodity"
+
+  /demand-forecast:
+    get:
+      operationId: getDemandForecast
+      tags: [mandi]
+      summary: Get demand forecast alerts
+      description: Returns AI-powered demand forecast cards
+      responses:
+        "200":
+          description: Demand forecast alerts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DemandAlert"
+
+  /scan-bill:
+    post:
+      operationId: postScanBill
+      tags: [scanner]
+      summary: Scan a supplier bill
+      description: Simulates OCR and returns extracted line items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanBillBody"
+      responses:
+        "200":
+          description: Extracted bill items
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanBillResult"
+
+  /udhaar:
+    get:
+      operationId: getUdhaarLedger
+      tags: [udhaar]
+      summary: Get udhaar ledger
+      description: Returns all outstanding credit entries
+      responses:
+        "200":
+          description: Udhaar ledger
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UdhaarEntry"
+
+  /send-reminder:
+    post:
+      operationId: postSendReminder
+      tags: [udhaar]
+      summary: Send WhatsApp reminder
+      description: Sends a WhatsApp reminder to a customer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendReminderBody"
+      responses:
+        "200":
+          description: Reminder sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendReminderResult"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +218,290 @@ components:
       required:
         - status
 
+    DashboardStats:
+      type: object
+      properties:
+        sales:
+          type: number
+          description: Today's total sales in rupees
+        items:
+          type: integer
+          description: Number of items sold today
+        udhaar:
+          type: number
+          description: Total pending udhaar in rupees
+        topSelling:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopSellingItem"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityEntry"
+      required:
+        - sales
+        - items
+        - udhaar
+        - topSelling
+        - recentActivity
+
+    TopSellingItem:
+      type: object
+      properties:
+        name:
+          type: string
+        qty:
+          type: number
+        unit:
+          type: string
+      required:
+        - name
+        - qty
+        - unit
+
+    ActivityEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        description:
+          type: string
+        amount:
+          type: number
+        timeAgo:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - description
+        - amount
+        - timeAgo
+        - createdAt
+
+    VoiceLogBody:
+      type: object
+      properties:
+        transcript:
+          type: string
+      required:
+        - transcript
+
+    VoiceLogResult:
+      type: object
+      properties:
+        id:
+          type: integer
+        item:
+          type: string
+        qty:
+          type: number
+        unit:
+          type: string
+        price:
+          type: number
+        total:
+          type: number
+      required:
+        - id
+        - item
+        - qty
+        - unit
+        - price
+        - total
+
+    VoiceEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        item:
+          type: string
+        qty:
+          type: number
+        unit:
+          type: string
+        price:
+          type: number
+        total:
+          type: number
+        timeAgo:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - item
+        - qty
+        - unit
+        - price
+        - total
+        - timeAgo
+        - createdAt
+
+    DeleteResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required:
+        - success
+
+    MandiCommodity:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        emoji:
+          type: string
+        location:
+          type: string
+        price:
+          type: number
+        unit:
+          type: string
+        change:
+          type: number
+          description: Price change from yesterday (negative = down)
+        sparkline:
+          type: array
+          items:
+            type: number
+        recommendation:
+          type: string
+          enum: [BUY, WAIT]
+      required:
+        - id
+        - name
+        - emoji
+        - location
+        - price
+        - unit
+        - change
+        - sparkline
+        - recommendation
+
+    DemandAlert:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [festival, weather, trend]
+        title:
+          type: string
+        subtitle:
+          type: string
+        description:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DemandItem"
+      required:
+        - id
+        - type
+        - title
+        - subtitle
+        - description
+        - items
+
+    DemandItem:
+      type: object
+      properties:
+        name:
+          type: string
+        extra:
+          type: string
+      required:
+        - name
+        - extra
+
+    ScanBillBody:
+      type: object
+      properties:
+        filename:
+          type: string
+      required:
+        - filename
+
+    ScanBillResult:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BillItem"
+        total:
+          type: number
+        itemCount:
+          type: integer
+      required:
+        - items
+        - total
+        - itemCount
+
+    BillItem:
+      type: object
+      properties:
+        name:
+          type: string
+        qty:
+          type: number
+        unit:
+          type: string
+        unitPrice:
+          type: number
+        total:
+          type: number
+      required:
+        - name
+        - qty
+        - unit
+        - unitPrice
+        - total
+
+    UdhaarEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        initials:
+          type: string
+        amount:
+          type: number
+        daysAgo:
+          type: integer
+      required:
+        - id
+        - name
+        - initials
+        - amount
+        - daysAgo
+
+    SendReminderBody:
+      type: object
+      properties:
+        name:
+          type: string
+        amount:
+          type: number
+      required:
+        - name
+        - amount
+
+    SendReminderResult:
+      type: object
+      properties:
+        sent:
+          type: boolean
+        message:
+          type: string
+      required:
+        - sent
+        - message

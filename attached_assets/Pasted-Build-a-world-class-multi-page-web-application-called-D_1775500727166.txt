@@ -1,0 +1,581 @@
+Build a world-class multi-page web application called DukanAI — a voice-first AI assistant for Indian kirana store owners. It must feel like a funded startup product, not a student project.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TECH STACK (STRICT — DO NOT DEVIATE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+React 18 + React Router DOM v6
+Tailwind CSS (JIT mode)
+Framer Motion v10 (ALL animations)
+Recharts (ALL charts and sparklines)
+Node.js + Express backend
+SQLite (via better-sqlite3)
+Font: Inter (Google Fonts — weights 400, 500, 600, 700)
+Icons: Lucide React (consistent, no mixing icon sets)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DESIGN SYSTEM (APPLY EVERYWHERE — NO EXCEPTIONS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Colors:
+--primary:        #1E1B4B  (deep indigo)
+--primary-mid:    #3730A3  (medium indigo, hover states)
+--primary-light:  #EEF2FF  (indigo tint, card backgrounds)
+--success:        #10B981  (emerald green)
+--success-light:  #ECFDF5
+--warning:        #F59E0B  (amber)
+--warning-light:  #FFFBEB
+--danger:         #EF4444  (red)
+--danger-light:   #FEF2F2
+--info:           #3B82F6  (blue)
+--info-light:     #EFF6FF
+--bg:             #F9FAFB  (page background)
+--card:           #FFFFFF
+--border:         #E5E7EB
+--text:           #111827
+--muted:          #6B7280
+Typography:
+Page titles:    28px, weight 700
+Section heads:  20px, weight 600
+Card titles:    16px, weight 600
+Body:           14px, weight 400
+Muted labels:   13px, weight 400, color --muted
+Big numbers:    48px, weight 700
+Spacing:
+Page padding:    24px (mobile), 40px (desktop)
+Card padding:    20px
+Card gap:        16px
+Section gap:     48px
+Card style (apply to ALL cards):
+background: white
+border: 1px solid #E5E7EB
+border-radius: 16px
+padding: 20px
+transition: transform 150ms ease, box-shadow 150ms ease
+hover: transform translateY(-2px), box-shadow 0 8px 24px rgba(0,0,0,0.08)
+Button styles:
+Primary:   bg #1E1B4B, text white, radius 10px, px-5 py-2.5
+hover: bg #3730A3, transform scale(1.02)
+active: scale(0.98)
+Outlined:  border 1.5px #1E1B4B, text #1E1B4B, radius 10px
+hover: bg #EEF2FF
+Success:   bg #10B981, text white
+Danger:    bg #EF4444, text white
+All buttons: font-weight 500, transition 150ms, cursor pointer
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+GLOBAL UX RULES (CRITICAL)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+RESPONSIVE:
+
+Mobile-first. Perfect at 375px.
+Sidebar on desktop (≥768px) → Bottom nav on mobile (<768px)
+Hamburger menu on mobile landing page navbar
+(hamburger icon → full-screen overlay menu slides in from right)
+No horizontal scroll on any screen at any width
+All grid layouts collapse to single column on mobile
+
+NAVIGATION:
+
+Sidebar (desktop): fixed left, 240px wide, indigo background
+Logo at top, nav links with icons, active = white pill highlight
+Bottom nav (mobile): fixed bottom, white bg, 5 icons centered,
+active icon = indigo color + small indigo dot below
+Page title updates in browser tab on every route change
+
+STATES — every interactive element must have ALL of these:
+
+Default state
+Hover state
+Active/pressed state
+Loading state (spinner or skeleton)
+Success state (green confirmation)
+Error state (red message + retry option)
+
+LOADING SKELETONS:
+
+Every data section shows animated skeleton loader
+(gray pulse animation) for 800ms before content appears
+Use this on: stat cards, charts, mandi cards, activity feed
+
+TOAST NOTIFICATIONS:
+
+Appear top-right on desktop, top-center on mobile
+Auto-dismiss after 3 seconds
+Types: success (green), warning (amber), error (red)
+Use for: Remind button, Add to list, Confirm inventory, etc.
+
+ERROR STATES:
+
+Voice fails → show red card: "Could not process. Tap to try again."
+Scanner upload fails → show: "Upload failed. Check file and retry."
+Network error → show banner: "You're offline. Some features may not work."
+
+Z-INDEX SYSTEM (prevents overlap bugs):
+
+Page content:     z-index 1
+Sidebar:          z-index 10
+Bottom nav:       z-index 10
+Modals/overlays:  z-index 50
+Toast:            z-index 100
+All modals: position fixed, inset 0,
+background rgba(0,0,0,0.4),
+flex items-center justify-center,
+min-height: 100vh (prevents collapse on mobile)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE TRANSITIONS (FRAMER MOTION)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Wrap every page in:
+<motion.div
+initial={{ opacity: 0, y: 16 }}
+animate={{ opacity: 1, y: 0 }}
+exit={{ opacity: 0, y: -8 }}
+transition={{ duration: 0.25, ease: "easeOut" }}
+
+
+Cards on mount:
+initial={{ opacity: 0, y: 24 }}
+animate={{ opacity: 1, y: 0 }}
+transition={{ delay: index * 0.07 }} (staggered)
+Numbers (count-up):
+Animate from 0 to final value over 1.2 seconds
+Easing: easeOut
+Apply to: all ₹ amounts, all stat numbers, impact numbers
+Thin indigo progress bar at very top of page (like YouTube):
+Appears on route change, fills 0%→100% over 400ms, then fades
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE 1 — / (Landing Page)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+NAVBAR (sticky, white, border-bottom 1px #E5E7EB):
+Desktop:
+Left: indigo circle with white "D" + "DukanAI" text (600 weight)
+Center: Features | How It Works | Impact (smooth scroll to sections)
+Right: "Enter App →" filled indigo button
+Mobile:
+Left: logo
+Right: hamburger icon (3 lines → X animation on open)
+Opens full-screen overlay menu with all links stacked vertically
+Each link taps → closes menu + navigates
+HERO (min-height 90vh, centered content):
+Left side:
+Headline (56px desktop, 36px mobile, weight 800):
+"Apni Dukan,"
+"Apni Awaaz" ← this line in indigo color
+Subtext (18px, muted, max-width 480px, line-height 1.7):
+"India's first voice-first AI assistant for kirana store owners.
+Speak in Telugu, Hindi, or Tamil — DukanAI does the rest."
+Language pills (non-clickable, decorative row):
+[🎤 Telugu] [🎤 Hindi] [🎤 Tamil] [🎤 Kannada]
+Small pills, indigo light bg
+Button row:
+"Try Demo →" (indigo filled, large)
+"See How It Works" (outlined)
+Gap: 12px between buttons
+Right side:
+CSS phone frame (real phone shape):
+width: 260px, height: 520px
+border: 8px solid #1E1B4B
+border-radius: 40px
+box-shadow: 0 32px 64px rgba(30,27,75,0.25)
+overflow: hidden
+Inside phone frame:
+Show a static screenshot/replica of the /dashboard page
+Scrolls slowly upward on a 6 second infinite CSS animation
+to imply it's a real working app
+Below phone:
+3 small floating cards positioned absolutely around the phone:
+Card 1 (left): "₹2,340 today" (green, bounces in)
+Card 2 (right): "🎤 Aloo becha!" (indigo, bounces in with delay)
+Card 3 (bottom-right): "BUY Tomato ₹28" (amber, bounces in)
+FEATURES SECTION (bg: #F9FAFB, py-24):
+Section label: "FEATURES" (small caps, indigo, letter-spacing wide)
+Heading: "Everything a kirana owner needs"
+3 cards in a row (collapse to 1 col mobile):
+Each card:
+Icon in indigo circle (48px)
+Title (18px, 600)
+Description (14px, muted, line-height 1.6)
+Hover: lift + left border 3px indigo appears
+HOW IT WORKS (white bg, py-24):
+Heading: "As simple as talking to a friend"
+3 steps connected by a dashed horizontal line (desktop):
+Step 1: Mic icon → "Speak in your language"
+Subtext: "Telugu, Hindi, Tamil, Kannada — any language"
+Step 2: CPU/sparkles icon → "AI understands instantly"
+Subtext: "Recognizes items, prices, quantities automatically"
+Step 3: WhatsApp icon → "Get results everywhere"
+Subtext: "On screen or straight to your WhatsApp"
+On mobile: vertical layout with connecting vertical dashed line
+IMPACT (indigo bg, white text, py-24):
+Heading: "Built for Bharat's scale"
+4 big numbers in a grid (animate count-up when scrolled into view):
+12M+    Kirana stores in India
+₹4,200  Avg. saved per store/month
+6       Indian languages
+0       App downloads needed
+Each number: 64px weight 800, label below 14px muted white
+TESTIMONIAL STRIP (white bg, py-16):
+3 realistic testimonials:
+"Pehle sab diary mein likhta tha. Ab sirf bolna padta hai."
+— Raju Sharma, Kurnool
+"Mandi price alert ne mujhe ₹800 bachaye ek hafte mein."
+— Sunita Devi, Hyderabad
+"Bill scanner magic hai. 2 minute mein sab ho jaata hai."
+— Ramesh Kumar, Vijayawada
+Stars: ★★★★★ in amber
+FOOTER (indigo bg, white text):
+Logo + tagline: "Built with love for Bharat's kirana owners"
+Links: Dashboard | Features | Impact
+Team: BYTEFORGEX
+Bottom bar: "© 2024 DukanAI. Made in India 🇮🇳"
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE 2 — /dashboard
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TOPBAR (indigo bg, white text, height 64px):
+Left: "Namaste, Raju Bhai 👋" (20px, 600)
+Right: "Raju General Store, Kurnool" (14px, muted white) +
+settings gear icon (click → toast "Settings coming soon")
+SIDEBAR (desktop only, 240px, indigo bg, fixed):
+Logo at top (white version)
+Nav links with Lucide icons:
+🏠 Dashboard       → /dashboard   (active)
+🎤 Voice Entry     → /voice
+🔔 Mandi Alerts    → /alerts
+📷 Bill Scanner    → /scanner
+📈 Impact          → /impact
+Active state: white bg pill, indigo text
+Inactive: white text, 70% opacity
+Hover: white bg 15% opacity
+Bottom: store info + version number
+BOTTOM NAV (mobile only, fixed bottom, white, shadow-top):
+5 icons centered with labels:
+Home | Voice | Alerts | Scanner | Impact
+Active: indigo icon + label + small dot below
+ALERT BANNER (amber bg, full width, clickable):
+"📉 Tomato prices dropped 18% today — Good time to buy!"
+Arrow icon right side → navigate to /alerts
+Dismiss X button right side
+Animate in from top on page load (slide down 300ms)
+CONTENT (main area, left-padded 240px on desktop):
+Row 1 — Stats (3 cards, animate count-up):
+Card 1: "Today's Sales"     ₹2,340  ↑ 12% vs yesterday (green)
+Card 2: "Items Sold"        47      ↑ 5 items (green)
+Card 3: "Udhaar Pending"    ₹800    ↓ Collect soon (red)
+Each card: icon in colored circle top-right
+Row 2 — Two columns (stack on mobile):
+Left: "Top Selling Today"
+Recharts HorizontalBarChart:
+Aloo   ████████████ 12kg
+Rice   █████████    8kg
+Sugar  ██████       5kg
+Animate bars on mount (width 0 → full, 600ms stagger)
+Right: "Udhaar Ledger"
+Each row: avatar circle (initials) + name + amount + Remind button
+Ramesh  ₹300  [Remind]
+Sunita  ₹500  [Remind]
+Kavitha ₹200  [Remind]
+Remind button → toast "WhatsApp reminder sent to Ramesh ✓"
+Row 3 — "Recent Activity" (full width):
+Timeline style — vertical line on left, dots, entries right:
+Each entry:
+Time ago (muted, 12px)
+"Logged: 2kg Aloo sold @ ₹40 — ₹80"  (14px)
+Indigo dot on timeline
+Last 5 entries with stagger animation on mount
+Floating Action Button (mobile only):
+Bottom right, above bottom nav
+Large indigo circle, mic icon
+Tap → navigate to /voice
+Subtle pulse animation every 3 seconds
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE 3 — /voice (THE WOW PAGE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Full-height centered layout. Nothing distracts from the mic.
+TOP:
+"Voice Entry" (page title)
+Language pills row (centered):
+[Telugu] [Hindi] [Tamil] [Kannada] [Marathi]
+Active = indigo filled + white text
+Inactive = white bg + indigo border + indigo text
+STATES — implement all 4 as distinct UI states:
+STATE 1 — IDLE:
+Large circle (160px diameter):
+bg: #1E1B4B
+white mic icon (32px) centered inside
+subtle pulse ring:
+::after pseudo element, same color, opacity 0.2,
+scales from 1x to 1.4x every 2s infinitely
+Status text: "Tap to speak in your language"  (muted, centered)
+Hint text: "Try: 'Do kilo aloo becha chalis rupaye mein'"
+(13px, muted, italic)
+STATE 2 — RECORDING (tap mic to trigger):
+Circle changes: border 3px solid #EF4444 (red ring)
+Red pulsing rings (2 rings, staggered timing)
+Status text: "Listening..." (red, animated dots: "Listening...")
+Waveform animation below mic:
+20 vertical bars in a row
+Heights animate randomly between 4px–40px
+Color: indigo, smooth transitions
+This MUST look like a real audio waveform
+Transcript area appears below waveform:
+Light indigo bg card
+Text types in word by word (typing animation):
+"2 kilo... aloo... becha... 40... rupaye..."
+After 2.5 seconds → automatically transition to STATE 3
+STATE 3 — PROCESSING:
+Circle: spinning indigo border (CSS animation)
+Status text: "Processing with AI..." (indigo)
+Below: "Understanding your request..."
+After 1.5 seconds → transition to STATE 4
+STATE 4 — SUCCESS:
+Circle: bg #10B981 (green), white checkmark icon
+Result card slides up from bottom (Framer Motion spring):
+bg: #ECFDF5, border: 1px solid #10B981, radius 16px
+✓ Logged Successfully
+─────────────────────
+Item:     Aloo
+Quantity: 2 kg
+Rate:     ₹40/kg
+Total:    ₹80 added to today's sales
+
+[Log Another Entry]  (indigo outlined)
+[View Dashboard]     (indigo filled) → /dashboard
+Subtle confetti burst (10–15 small colored dots scatter upward)
+After 500ms of success: show toast "₹80 added to today's sales ✓"
+ERROR STATE:
+Circle: bg #EF4444, white X icon
+Red card: "Could not understand. Please try again."
+[Try Again] button
+RECENT ENTRIES (bottom of page):
+"Recent Entries" heading
+Last 5 logged items:
+Each row: item icon circle + "2kg Aloo @ ₹40" + "₹80" (green) +
+"2 mins ago" (muted) + trash icon
+Trash icon → confirm delete modal:
+Small centered modal (not full screen):
+"Delete this entry?"
+[Cancel] [Delete] buttons
+Modal has dark overlay (z-index 50)
+Clicking overlay also closes modal
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE 4 — /alerts
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Page header: "Market Intelligence"
+Subtext: "Real-time mandi prices + AI demand forecast"
+Last updated: "Updated 5 mins ago • Kurnool Mandi"
+TWO TABS (pill style, sticky below header):
+[Mandi Prices] [Demand Forecast]
+Active tab: indigo bg, white text, rounded pill
+Inactive: white, indigo text
+TAB 1 — MANDI PRICES:
+5 commodity cards (full width, 16px gap):
+Each card layout:
+Left: large emoji icon (🍅 🧅 🥔 🍬 🌾) in 56px circle
+Center-left:
+Commodity: "Tomato"
+Location: "Kurnool Mandi" (muted, 13px)
+Price: "₹28/kg" (24px, weight 700)
+Change: "▼ ₹5 from yesterday" (green if down, red if up)
+Center-right:
+Recharts sparkline (7-day, 120px wide, 48px tall)
+No axes, just the line — green if trending down, red if up
+Right:
+BUY NOW badge (bg #ECFDF5, text #065F46, border #10B981)
+or
+WAIT badge (bg #FEF2F2, text #991B1B, border #EF4444)
+Both: 14px, weight 600, padding 6px 14px, radius 999px
+[+ Add to List] button below badge (small, outlined)
+Data:
+Tomato   ₹28/kg  ▼₹5  (BUY)   sparkline: [32,30,28,29,27,28,28]
+Onion    ₹35/kg  ▲₹3  (WAIT)  sparkline: [30,31,33,32,34,35,35]
+Potato   ₹22/kg  ▼₹3  (BUY)   sparkline: [26,25,24,25,23,22,22]
+Sugar    ₹42/kg  ▼₹1  (BUY)   sparkline: [44,43,44,43,43,42,42]
+Rice     ₹38/kg  ▲₹4  (WAIT)  sparkline: [34,35,36,36,37,38,38]
+Add to List toast: "Tomato added to shopping list ✓"
+TAB 2 — DEMAND FORECAST:
+3 alert cards with distinct colors:
+Card 1 (bg #FFFBEB, border-left 4px #F59E0B):
+🎉 "Festival Alert"
+"Diwali is in 7 days"
+Subtext: "Last year your sales spiked 3× in this period"
+Recommended items with quantities:
+Sugar    +20 kg
+Ghee     +5 L
+Dry Fruits +3 kg
+Pooja items +misc
+[Add All to Shopping List] button (amber)
+Card 2 (bg #EFF6FF, border-left 4px #3B82F6):
+🌧 "Weather Alert"
+"Rain forecast for next 4 days in Kurnool"
+Recommend:
+Maggi noodles    2× usual stock
+Hot beverages    2× usual stock
+Umbrellas        +10 pieces
+[Add All to List] button (blue)
+Card 3 (bg #ECFDF5, border-left 4px #10B981):
+📈 "Trend Alert"
+"Rice sales up 40% in your area this week"
+"Consider stocking 15kg extra before weekend"
+[Stock Up] button (green)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE 5 — /scanner
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Header: "Supplier Bill Scanner"
+Subtext: "Photograph any supplier bill — AI reads it in seconds"
+4 STATES — implement all:
+STATE 1 — UPLOAD:
+Large dashed box (center, 300px tall on desktop):
+border: 2px dashed #1E1B4B, border-radius 16px
+bg: #EEF2FF
+Camera icon (48px, indigo) centered
+"Tap to photograph or upload supplier bill"
+"Supports JPG, PNG, PDF" (muted, 13px)
+Entire zone is clickable
+Hover: bg #E0E7FF, border solid
+OR drag and drop supported (show on desktop)
+STATE 2 — SCANNING (after file selected, auto-starts):
+Show image preview (left, 40% width, blurred edges)
+Right side progress:
+Step indicators:
+✓ Bill uploaded       (green check)
+⟳ Reading bill...    (spinning indigo, current step)
+Extracting items...
+Calculating totals...
+Animated progress bar (indigo fill, animates 0→100% over 3s)
+
+Status text changes every second:
+  "Reading handwriting..."
+  "Identifying items..."
+  "Calculating prices..."
+STATE 3 — RESULTS:
+Clean results table:
+Header row: Item | Qty | Unit Price | Total (bg indigo, white text)
+Data rows alternate: white / #F9FAFB
+Aloo        10 kg    ₹38/kg      ₹380
+Onion        5 kg    ₹24/kg      ₹120
+Sugar        2 kg    ₹45/kg       ₹90
+Maggi       12 pcs   ₹14/pc      ₹168
+──────────────────────────────────────
+Total                            ₹758
+Below table (muted): "4 items identified from your bill"
+Two buttons:
+[Confirm & Update Inventory] (large, indigo filled, full width)
+[Edit Items] (outlined, below)
+Clicking Confirm → STATE 4
+STATE 4 — SUCCESS:
+Centered:
+Animated green checkmark (draws itself using SVG stroke animation)
+"Inventory Updated!" (28px, weight 700, green)
+"4 items added to stock" (muted)
+"Total purchase of ₹758 logged" (muted)
+Confetti burst animation (20 small colored dots scatter)
+
+[View Inventory] → /dashboard
+[Scan Another Bill] → back to STATE 1
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PAGE 6 — /impact
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HERO (indigo bg, white text, py-16 px-8):
+Small label: "YOUR STORE THIS MONTH"
+Big number (count-up): ₹4,200 (72px, weight 800)
+Label: "Saved by Raju General Store, Kurnool"
+3 breakdown cards (white bg, indigo text, radius 12px):
+Smarter buying     ₹2,100   🛒
+Waste reduced      ₹1,400   ♻️
+Udhaar recovered    ₹700   💰
+SAVINGS CHART SECTION (white bg, py-16):
+Heading: "Your savings are growing every week"
+Recharts AreaChart (full width, 280px height):
+Data: Week 1: 800, Week 2: 1900, Week 3: 3100, Week 4: 4200
+Line: #10B981 (emerald), strokeWidth 3
+Fill: emerald with 20% opacity
+Smooth curve (type="monotone")
+Dots at each point: filled white with emerald border
+X-axis: Week 1 / Week 2 / Week 3 / Week 4
+Y-axis: ₹0 / ₹1k / ₹2k / ₹3k / ₹4k
+Animate on mount: line draws left to right over 1.2s
+Tooltip: "Week 2: ₹1,900 saved" (styled card)
+NATIONAL IMPACT (bg #F9FAFB, py-16):
+Heading (centered, 32px, weight 700):
+"If every kirana used DukanAI..."
+3 stat cards (staggered animate in):
+Card 1: "₹50,400 Crore"
+"saved across India's 12M stores per year"
+Card 2: "1.2 Billion kg"
+        "less food wasted through smarter buying"
+
+Card 3: "40M+ families"
+        "gain financial clarity for the first time"
+Below cards, centered muted text:
+"DukanAI isn't just an app. It's infrastructure for Bharat's economy."
+TESTIMONIALS (white bg, py-12):
+Same 3 testimonials as landing page
+FINAL CTA (indigo bg, py-16, text-center):
+DukanAI logo (white, large, centered)
+"Built for Bharat. Powered by AI."  (24px, white)
+"Team BYTEFORGEX"  (muted white, 14px)
+[Back to Home] (white outlined button) → /
+[Try Demo] (white filled button) → /voice
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BACKEND — SIMULATED BUT REALISTIC
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Create these API endpoints with realistic mock delays:
+POST /api/voice-log
+delay: 1200ms
+body: { transcript: "2 kilo aloo becha 40 rupaye" }
+response: { item: "Aloo", qty: 2, unit: "kg", price: 40, total: 80 }
+GET /api/mandi-prices
+delay: 600ms
+response: array of 5 commodities with prices + sparkline data
+POST /api/scan-bill
+delay: 3000ms (feels like real OCR)
+response: array of extracted line items + total
+GET /api/dashboard-stats
+delay: 400ms
+response: { sales: 2340, items: 47, udhaar: 800, recentActivity: [...] }
+POST /api/send-reminder
+delay: 800ms
+body: { name: "Ramesh", amount: 300 }
+response: { sent: true, message: "Reminder sent to Ramesh" }
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+POLISH — DIFFERENCE MAKER DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Thin indigo top progress bar on every page navigation (NProgress style)
+All rupee amounts: use Indian number formatting (₹2,340 not ₹2340)
+Favicon: "D" letter in white inside indigo circle, 32×32px
+Page titles:
+/ → "DukanAI — Apni Dukan, Apni Awaaz"
+/dashboard → "Dashboard — DukanAI"
+/voice → "Voice Entry — DukanAI"
+/alerts → "Market Alerts — DukanAI"
+/scanner → "Bill Scanner — DukanAI"
+/impact → "Your Impact — DukanAI"
+No lorem ipsum anywhere — every word is real DukanAI content
+No gray placeholder boxes anywhere
+Every chart must render with smooth mount animation
+All images/icons load — no broken image icons
+Footer on every app page (simple, 1 line):
+"DukanAI © 2024 — Built by BYTEFORGEX"
+Keyboard accessible: all buttons work with Enter/Space
+Smooth scrolling: html { scroll-behavior: smooth }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FINAL QUALITY CHECK — BEFORE FINISHING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Before calling this done, verify:
+□ All 6 pages render without errors
+□ All routes work with React Router
+□ Mobile layout works at 375px — NO horizontal scroll
+□ Hamburger menu works on landing page mobile
+□ Sidebar shows on desktop, bottom nav on mobile (app pages)
+□ All 4 voice states work (idle → recording → processing → success)
+□ All 4 scanner states work (upload → scanning → results → success)
+□ Count-up animation fires on /impact and /dashboard
+□ All charts animate on mount
+□ Toast notifications appear and auto-dismiss
+□ No z-index bugs on modals or bottom nav
+□ All error states are built and reachable
+□ Delete modal on voice page works correctly
+□ Progress bar appears on route change
+□ Page titles update on navigation
+□ All buttons have hover + active states
+□ App feels like a funded startup, not a college project
